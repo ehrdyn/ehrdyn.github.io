@@ -69,7 +69,7 @@
  "steps": [
   {
    "key": "use_step_install",
-   "code": "pip install \"git+https://github.com/cys1102/ehrdyn@v2.4.0\" gymnasium"
+   "code": "pip install \"ehrdyn-icu[gym]\""
   },
   {
    "key": "use_step_env",
