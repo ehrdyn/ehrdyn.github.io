@@ -65,6 +65,9 @@
       ["use-intro", "use_intro"], ["use-credentialed", "use_credentialed_note"], ["submit-heading", "submit_heading"],
       ["submit-text", "submit_text"], ["caveats-heading", "caveats_heading"], ["cite-heading", "cite_heading"],
       ["copy-bib", "copy_label"], ["footer", "footer"]]) setText(id, key);
+    setText("why-heading", "why_heading"); setText("why-text", "why_text"); setText("access-note", "access_note");
+    setText("audience-heading", "audience_heading");
+    $("#audience").replaceChildren(...(copy.audience || []).flatMap((a) => [el("dt", {}, a.who), el("dd", {}, a.use)]));
     for (const t of ["controlled", "fitted", "per_task", "ope"]) setText("tab-" + t, "tab_" + t);
     $("#heat-controlled").textContent = copy.tab_controlled || "";
     $("#heat-fitted").textContent = copy.tab_fitted || "";

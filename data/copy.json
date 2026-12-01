@@ -126,5 +126,27 @@
  ],
  "footer": "Results come from aggregate camera-ready paper results for release 2.3.0.",
  "group_model": "World models with a shared four-step planner",
- "zero_label": "Best fixed policy"
+ "zero_label": "Best fixed policy",
+ "why_heading": "Why measure returns",
+ "why_text": "EHRs contain no outcomes for policies that were never tried. Researchers therefore rely on forecast accuracy or off-policy evaluation from logged data, with no observed policy return to check either against. EHRDyn runs policies in simulators and measures their returns across five intensive care tasks.",
+ "audience_heading": "Who it’s for",
+ "audience": [
+  {
+   "who": "Offline RL researchers",
+   "use": "Compare methods by measured policy return."
+  },
+  {
+   "who": "World-model and forecasting researchers",
+   "use": "Check whether better forecast scores lead to better planning outcomes."
+  },
+  {
+   "who": "Off-policy evaluation researchers",
+   "use": "Compare estimated and measured returns, check whether intervals contain the measured returns, and see whether estimates rank policies in the same order."
+  },
+  {
+   "who": "Healthcare ML researchers",
+   "use": "Use simulation outcomes to see what record-based evaluation reveals about a policy and where its conclusions stop."
+  }
+ ],
+ "access_note": "Start with the 40 public controlled environments without EHR credentials, or use credentialed MIMIC-IV access for the real-record tasks and fitted simulators."
 }

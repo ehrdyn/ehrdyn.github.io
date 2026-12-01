@@ -65,6 +65,14 @@ a { color: var(--accent); }
 .action.primary { background: var(--accent); border-color: var(--accent); color: var(--surface); }
 .action.pending { color: var(--ink-soft); border-style: dashed; cursor: default; }
 
+/* what and who */
+.intro-block { display: grid; border-top: 1px solid var(--line); padding-top: 24px; }
+.intro-block p { max-width: 62ch; }
+.audience { margin: 0; display: grid; grid-template-columns: minmax(0, 15ch) minmax(0, 1fr); gap: 10px 16px; font-size: 14px; }
+.audience dt { font-weight: 600; }
+.audience dd { margin: 0; color: var(--ink-soft); }
+@media (max-width: 520px) { .audience { grid-template-columns: minmax(0, 1fr); gap: 2px; } .audience dd { margin-bottom: 8px; } }
+
 /* findings */
 .findings { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
 .finding { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; display: grid; gap: 6px; align-content: start; min-width: 0; }
