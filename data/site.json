@@ -1,5 +1,5 @@
 {
- "eyebrow": "KDD 2027 · Datasets and Benchmarks · Release 2.3.0",
+ "eyebrow": "KDD 2027 · Datasets and Benchmarks · Release 2.4.0",
  "authors": [
   "Yunsung Chung",
   "Han Feng",
@@ -16,6 +16,11 @@
    "key": "code",
    "label": "Code",
    "href": "https://github.com/cys1102/ehrdyn"
+  },
+  {
+   "key": "colab",
+   "label": "Open in Colab",
+   "href": "https://colab.research.google.com/github/cys1102/ehrdyn/blob/v2.4.0/notebooks/quickstart.ipynb"
   },
   {
    "key": "use",
@@ -64,11 +69,15 @@
  "steps": [
   {
    "key": "use_step_install",
-   "code": "git clone https://github.com/cys1102/ehrdyn && cd ehrdyn\npip install ."
+   "code": "pip install \"git+https://github.com/cys1102/ehrdyn@v2.4.0\" gymnasium"
   },
   {
    "key": "use_step_env",
-   "code": "ehrdyn-icu controlled-21-method-smoke --profile aki \\\n  --environment-seed 171901 --output smoke.json"
+   "code": "import ehrdyn, gymnasium as gym\n\nenv = gym.make(\"ehrdyn/sepsis-v0\", environment_seed=171901)\nobs, info = env.reset(seed=0)\naction = int(info[\"action_mask\"].nonzero()[0][0])\nobs, reward, terminated, truncated, info = env.step(action)"
+  },
+  {
+   "key": "use_step_data",
+   "code": "ehrdyn-icu export-offline-datasets --output offline-datasets \\\n  --profiles sepsis --environment-seeds 171901\n\n# in Python\ndata = ehrdyn.load_dataset(\"sepsis\", 171901, path=\"offline-datasets\")"
   },
   {
    "key": "use_step_eval",

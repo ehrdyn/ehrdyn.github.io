@@ -106,7 +106,7 @@
  "use_heading": "Use EHRDyn",
  "use_intro": "EHRDyn uses the MIT license and checks forecasting, record coverage, policy return, and off-policy evaluation accuracy.",
  "use_step_install": "Install EHRDyn from GitHub.",
- "use_step_env": "Run one controlled environment with the 21-method smoke test.",
+ "use_step_env": "Create a Gymnasium environment with gymnasium.make(\"ehrdyn/sepsis-v0\").",
  "use_step_data": "Load offline datasets exported from the benchmark’s logged data.",
  "use_step_eval": "Run the full public evaluation of your model on the 40 controlled environments.",
  "use_step_colab": "Run the example in Colab.",
