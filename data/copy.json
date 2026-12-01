@@ -67,8 +67,8 @@
  "howto_summary": "How to read results",
  "how_to_read": [
   "Return is the total reward a decision rule earns in simulation.",
-  "In each environment, the rescaled return (R_fix) sets the worst of four simple fixed rules to 0 and the best to 1, and the leaderboard subtracts the best rule’s score so it appears at 0.",
-  "The best fixed rule always chooses the lowest treatment intensity in controlled environments (minimum action) and copies the clinicians’ logged behavior in fitted simulators (behavior policy).",
+  "In each environment, we rescale returns so the worst of four simple fixed rules has a rescaled return of 0 and the best has 1. The paper calls this rescaled return R_fix.",
+  "Each score subtracts the reference rule’s average rescaled return from the method’s average rescaled return. The reference is the fixed rule with the highest average in that set. Across the 40 public controlled environments, it always chooses the lowest treatment intensity (minimum action, average 0.998). Across the five fitted simulators, it copies the clinicians’ logged choices (behavior policy, average 0.629). A score of 0 means a tie with the reference rule on average.",
   "In the controlled environments, only planners get the simulator’s reward function, its rule for when a run ends, and its way to interpret observations (observation-model decoder)."
  ],
  "tasks_heading": "Intensive care tasks",
@@ -150,7 +150,7 @@
  ],
  "access_note": "Start with the 40 public controlled environments without EHR credentials, or use credentialed MIMIC-IV access for the real-record tasks and fitted simulators.",
  "reading_guide": [
-  "Within each environment, we rescale returns so the worst of four fixed rules scores 0 and the best scores 1, making tasks with different rewards comparable. The chart subtracts the best rule’s score from each method’s score, so 0 means a tie with that rule, which in controlled environments always uses the lowest treatment intensity (minimum action).",
+  "In each environment, we rescale returns so the worst of four fixed rules has a rescaled return of 0 and the best has 1. The paper calls this R_fix. The chart subtracts the reference rule’s average rescaled return from each method’s average rescaled return. The reference is the fixed rule with the highest average in that set. Across the 40 public controlled environments, it always chooses the lowest treatment intensity (minimum action, average 0.998). Across the five fitted simulators, it copies the clinicians’ logged choices (behavior policy, average 0.629). A score of 0 means a tie with the reference rule on average.",
   "Each row shows one method, with better scores farther right.",
   "The shaded band spans the learned planners’ scores on the public set."
  ],
