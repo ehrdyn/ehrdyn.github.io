@@ -49,10 +49,16 @@
 
     <section class="panel" id="controlled" role="tabpanel" aria-labelledby="tab-controlled">
       <p class="note" id="controlled-note"></p>
+      <ul class="guide" id="reading-guide"></ul>
       <figure class="chart" id="ladder"></figure>
-      <p class="legend" id="ladder-legend"></p>
       <div class="table-wrap"><table id="controlled-table" class="grouped"><thead></thead><tbody></tbody></table></div>
       <button type="button" class="more" id="controlled-more" aria-expanded="false"></button>
+      <details class="robust">
+        <summary id="robustness-heading"></summary>
+        <p class="note" id="robustness-text"></p>
+        <div class="table-wrap"><table id="robust-table"><thead></thead><tbody></tbody></table></div>
+        <p class="note small" id="robust-legend"></p>
+      </details>
     </section>
 
     <section class="panel" id="fitted" role="tabpanel" aria-labelledby="tab-fitted" hidden>
@@ -87,6 +93,7 @@
           <div class="table-wrap flat"><table class="ope-table" data-family="EHR-fitted"><thead><tr></tr></thead><tbody></tbody></table></div>
         </div>
       </div>
+      <dl class="tips" id="ope-tips"></dl>
     </section>
 
     <details class="howto">

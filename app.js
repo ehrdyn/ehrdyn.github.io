@@ -54,7 +54,7 @@
     }));
     $("#findings").replaceChildren(...(copy.findings || []).map((f) => {
       const card = el("article", { class: "finding" });
-      card.append(el("p", { class: "finding-value" }, f.value), el("h3", {}, f.label), el("p", {}, f.detail));
+      card.append(el("h3", {}, f.label), el("p", { class: "finding-value" }, f.value), el("p", { class: "finding-detail" }, f.detail));
       return card;
     }));
     for (const [id, key] of [["leaderboard-heading", "leaderboard_heading"], ["leaderboard-intro", "leaderboard_intro"],
@@ -71,6 +71,9 @@
     for (const t of ["controlled", "fitted", "per_task", "ope"]) setText("tab-" + t, "tab_" + t);
     $("#heat-controlled").textContent = copy.tab_controlled || "";
     $("#heat-fitted").textContent = copy.tab_fitted || "";
+    $("#reading-guide").replaceChildren(...(copy.reading_guide || []).map((t) => el("li", {}, t)));
+    setText("robustness-heading", "robustness_heading"); setText("robustness-text", "robustness_text");
+    $("#ope-tips").replaceChildren(...["nmae", "cov90", "spearman", "pairwise"].flatMap((k) => [el("dt", {}, copy["col_" + k]), el("dd", {}, copy["tip_" + k])]));
     $("#how-to-read").replaceChildren(...(copy.how_to_read || []).map((t) => el("li", {}, t)));
     $("#caveats").replaceChildren(...(copy.caveats || []).map((t) => el("li", {}, t)));
     $("#bibtex").textContent = site.bibtex || "";
@@ -137,7 +140,11 @@
     const labelW = narrow ? Math.round(width * 0.36) : 210, right = narrow ? 10 : 24;
     const rowH = narrow ? 30 : 26, headH = 24, top = 30, bottom = 40;
     let y = top; const layout = [];
-    for (const r of rows) { if (r.header) { layout.push({ ...r, y: y + headH - 8 }); y += headH; } else { layout.push({ ...r, y: y + rowH / 2 }); y += rowH; } }
+    for (const r of rows) {
+      if (r.header) { layout.push({ ...r, y: y + headH - 8 }); y += headH; continue; }
+      const h = rowH;
+      layout.push({ ...r, y: y + h / 2 }); y += h;
+    }
     const height = y + bottom;
     const [lo, hi] = domain;
     const x0 = labelW + 8, x1 = width - right;
@@ -163,9 +170,9 @@
     if (opts.zeroLabel) svg.append(svgEl("text", { x: sx(0) + 4, y: top - 12, class: "annot" }, opts.zeroLabel));
     for (const r of layout) {
       if (r.header) { svg.append(svgEl("text", { x: 0, y: r.y, class: "group-label" }, r.label)); continue; }
-      const lines = splitLabel(r.label, narrow ? 18 : 30);
-      const t = svgEl("text", { x: labelW, y: r.y + (lines.length === 1 ? 4 : -2), "text-anchor": "end", class: "row-label" });
-      lines.forEach((ln, i) => t.append(svgEl("tspan", { x: labelW, dy: i ? "1.1em" : "0" }, ln)));
+      const lines = splitLabel(r.label, narrow ? 18 : 30).map((s) => [s, "row-label"]);
+      const t = svgEl("text", { x: labelW, y: r.y + 4 - (lines.length - 1) * 6.5, "text-anchor": "end" });
+      lines.forEach(([ln, cls], i) => t.append(svgEl("tspan", { x: labelW, dy: i ? "1.15em" : "0", class: cls }, ln)));
       svg.append(t);
       const color = r.color || COLOR[r.group];
       for (const p of r.points) {
@@ -192,6 +199,8 @@
   }
 
   // ---------- controlled: headroom ladder + grouped table ----------
+  const POPULAR = ["Dreamer V3", "Decision Transformer", "Discrete CQL", "Discrete IQL"];
+  const popularRows = () => POPULAR.map((m) => board.find((r) => r.method === m)).filter(Boolean).sort((a, b) => b.controlled_diff - a.controlled_diff);
   function controlledRows() {
     const byGroup = (g) => main.filter((r) => r.group === g);
     const out = [];
@@ -200,62 +209,79 @@
       if (g === "reference") rs.sort((a, b) => b.public - a.public);
       out.push({ header: true, label: copy["group_" + g] });
       for (const r of rs) {
-        const points = [{ v: r.public, shape: "open", dy: -6 }];
-        if (r.fresh) points.push({ v: r.fresh[0], lo: r.fresh[1], hi: r.fresh[2], shape: "tri", dy: 0 });
-        if (r.withheld) points.push({ v: r.withheld[0], lo: r.withheld[1], hi: r.withheld[2], shape: "sq", dy: 6 });
-        out.push({ key: r.method, label: r.method, group: g, points });
+        const desc = (copy.method_desc || {})[r.method];
+        out.push({ key: r.method, label: r.method, desc, group: g, points: [{ v: r.public, shape: "dot" }] });
       }
     }
+    out.push({ header: true, label: copy.group_popular });
+    for (const r of popularRows()) out.push({ key: r.method, label: r.method, desc: (copy.method_desc || {})[r.method], group: "modelfree", points: [{ v: r.controlled_diff, shape: "dot" }] });
     return out;
   }
   function drawLadder() {
     const rows = controlledRows();
     const planners = main.filter((r) => r.group === "model" || r.group === "baseline");
-    const vals = planners.flatMap((r) => [r.public, r.fresh && r.fresh[0], r.withheld && r.withheld[0]]).filter((v) => v != null);
+    const vals = planners.map((r) => r.public);
     const persistence = main.find((r) => r.group === "baseline"), truth = main.find((r) => r.paper_name === "History-only planner");
-    drawRows($("#ladder"), rows, [-0.25, 0.75], {
+    drawRows($("#ladder"), rows, [-0.5, 0.75], {
       band: [Math.min(...vals), Math.max(...vals)],
       arrow: persistence && truth ? { from: truth.method, to: truth.method, v0: persistence.public, v1: truth.public } : null,
       zeroLabel: copy.zero_label || "",
     });
-    const items = [["open", copy.legend_public], ["tri", copy.legend_fresh], ["sq", copy.legend_withheld]];
-    $("#ladder-legend").replaceChildren(...items.map(([shape, label]) => { const s = el("span", { class: "legend-item" }); s.append(el("span", { class: "mark mark-" + shape, "aria-hidden": "true" }), el("span", {}, label)); return s; }),
-      el("span", { class: "legend-note" }, copy.legend_interval));
+
+  }
+  function groupRow(g, span) {
+    const tr = el("tr", { class: "group" });
+    const th = el("th", { scope: "rowgroup", colspan: String(span) }, copy["group_" + g]);
+    const d = (copy.group_desc || {})[g];
+    if (d) th.append(el("span", { class: "group-desc" }, " · " + d));
+    tr.append(th); return tr;
+  }
+  function methodCell(name) {
+    const td = el("td", { class: "method" }, name);
+    const d = (copy.method_desc || {})[name];
+    if (d) td.append(el("span", { class: "method-desc" }, d));
+    return td;
   }
   function drawControlledTable() {
     const head = el("tr");
-    for (const [label, num] of [[copy.col_method, false], [copy.col_public, true], [copy.col_fresh, true], [copy.col_withheld, true]]) head.append(el("th", { scope: "col", class: num ? "num" : "" }, label));
+    head.append(el("th", { scope: "col" }, copy.col_method), el("th", { scope: "col", class: "num" }, copy.col_public));
     $("#controlled-table thead").replaceChildren(head);
     const body = [];
-    const groupRow = (label) => { const tr = el("tr", { class: "group" }); tr.append(el("th", { scope: "rowgroup", colspan: "4" }, label)); return tr; };
-    const ci = (x) => (x ? `${signed(x[0])} ${interval(x[1], x[2])}` : "—");
     const shown = new Set(main.map((r) => r.site_key).filter(Boolean));
     for (const g of ["reference", "baseline", "model", "modelfree"]) {
       const rs = main.filter((r) => r.group === g).sort((a, b) => b.public - a.public);
       if (!rs.length) continue;
-      body.push(groupRow(copy["group_" + g]));
-      for (const r of rs) {
-        const tr = el("tr", { class: "g-" + g });
-        tr.append(el("td", { class: "method" }, r.method), el("td", { class: "num" }, signed(r.public)), el("td", { class: "num" }, ci(r.fresh)), el("td", { class: "num" }, ci(r.withheld)));
-        body.push(tr);
-      }
+      body.push(groupRow(g, 2));
+      for (const r of rs) { const tr = el("tr", { class: "g-" + g }); tr.append(methodCell(r.method), el("td", { class: "num" }, signed(r.public))); body.push(tr); }
     }
+    body.push(groupRow("popular", 2));
+    for (const r of popularRows()) { shown.add(r.method); const tr = el("tr", { class: "g-modelfree" }); tr.append(methodCell(r.method), el("td", { class: "num" }, signed(r.controlled_diff))); body.push(tr); }
     if (state.allControlled) {
       for (const g of ["modelfree", "latent", "fixed"]) {
         const rs = board.filter((r) => groupOf(r) === g && !shown.has(r.method)).sort((a, b) => b.controlled_diff - a.controlled_diff);
         if (!rs.length) continue;
-        body.push(groupRow(copy["group_" + g]));
-        for (const r of rs) {
-          const tr = el("tr", { class: "g-" + g });
-          tr.append(el("td", { class: "method" }, short(r.method)), el("td", { class: "num" }, signed(r.controlled_diff)), el("td", { class: "num" }, "—"), el("td", { class: "num" }, "—"));
-          body.push(tr);
-        }
+        body.push(groupRow(g, 2));
+        for (const r of rs) { const tr = el("tr", { class: "g-" + g }); tr.append(methodCell(short(r.method)), el("td", { class: "num" }, signed(r.controlled_diff))); body.push(tr); }
       }
     }
     $("#controlled-table tbody").replaceChildren(...body);
     const more = $("#controlled-more");
     more.textContent = state.allControlled ? copy.show_fewer : copy.show_all;
     more.setAttribute("aria-expanded", String(state.allControlled));
+
+    const rh = el("tr");
+    for (const [label, num] of [[copy.col_method, false], [copy.col_public, true], [copy.col_fresh, true], [copy.col_withheld, true]]) rh.append(el("th", { scope: "col", class: num ? "num" : "" }, label));
+    $("#robust-table thead").replaceChildren(rh);
+    const ci = (x) => (x ? `${signed(x[0])} ${interval(x[1], x[2])}` : "—");
+    const rb = [];
+    for (const g of ["reference", "baseline", "model"]) {
+      const rs = main.filter((r) => r.group === g && r.fresh).sort((a, b) => b.public - a.public);
+      if (!rs.length) continue;
+      rb.push(groupRow(g, 4));
+      for (const r of rs) { const tr = el("tr", { class: "g-" + g }); tr.append(el("td", { class: "method" }, r.method), el("td", { class: "num" }, signed(r.public)), el("td", { class: "num" }, ci(r.fresh)), el("td", { class: "num" }, ci(r.withheld))); rb.push(tr); }
+    }
+    $("#robust-table tbody").replaceChildren(...rb);
+    setText("robust-legend", "legend_interval");
   }
 
   // ---------- fitted: forest plot + grouped table ----------
@@ -291,7 +317,7 @@
     for (const g of ["baseline", "model", "modelfree", "latent", "fixed"]) {
       const rs = sel.filter((r) => groupOf(r) === g).sort((a, b) => b.fitted_diff - a.fitted_diff);
       if (!rs.length) continue;
-      const gr = el("tr", { class: "group" }); gr.append(el("th", { scope: "rowgroup", colspan: "4" }, copy["group_" + g])); body.push(gr);
+      body.push(groupRow(g, 4));
       for (const r of rs) {
         const s = r.fitted_lo > 0 ? "above" : r.fitted_hi < 0 ? "below" : "zero";
         const tr = el("tr", { class: "g-" + g });
@@ -345,7 +371,7 @@
         sp: Math.max(...rows.map((r) => r.spearman)), pw: Math.max(...rows.map((r) => r.pairwise_order)),
       };
       table.querySelector("thead tr").replaceChildren(el("th", { scope: "col" }, copy.col_estimator || ""),
-        ...[copy.col_nmae, copy.col_cov90, copy.col_spearman, copy.col_pairwise].map((l) => el("th", { scope: "col", class: "num" }, l || "")));
+        ...["nmae", "cov90", "spearman", "pairwise"].map((k) => el("th", { scope: "col", class: "num", title: copy["tip_" + k] || "" }, copy["col_" + k] || "")));
       table.querySelector("tbody").replaceChildren(...rows.map((r) => {
         const tr = el("tr");
         tr.append(el("td", { class: "method" }, r.estimator),

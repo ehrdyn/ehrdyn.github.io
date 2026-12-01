@@ -76,8 +76,9 @@ a { color: var(--accent); }
 /* findings */
 .findings { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
 .finding { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; display: grid; gap: 6px; align-content: start; min-width: 0; }
-.finding-value { font-family: var(--font-data); font-size: 30px; font-weight: 500; color: var(--accent); font-variant-numeric: tabular-nums; line-height: 1.1; }
-.finding p:last-child { color: var(--ink-soft); font-size: 14px; }
+.finding h3 { font-family: var(--font-display); font-size: 20px; line-height: 1.25; text-wrap: balance; }
+.finding-value { font-family: var(--font-data); font-size: 18px; font-weight: 500; color: var(--accent); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.finding-detail { color: var(--ink-soft); font-size: 14px; }
 
 /* blocks */
 .block { display: grid; gap: 18px; min-width: 0; }
@@ -118,6 +119,20 @@ a { color: var(--accent); }
 .mark-open { border: 1.8px solid var(--ink-soft); border-radius: 50%; }
 .mark-tri { width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-bottom: 9px solid var(--ink-soft); }
 .mark-sq { background: var(--ink-soft); width: 8px; height: 8px; }
+
+.guide { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 14px; color: var(--ink-soft); max-width: 78ch; }
+.chart .row-desc { fill: var(--ink-soft); font-size: 11px; }
+.method-desc { display: block; font-size: 12px; font-weight: 400; color: var(--ink-soft); white-space: normal; }
+.group-desc { text-transform: none; letter-spacing: 0; font-weight: 400; }
+td.method { white-space: normal; min-width: 14ch; }
+.robust { border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 14px; background: var(--surface); display: grid; gap: 10px; }
+.robust[open] { gap: 12px; }
+.robust summary { cursor: pointer; font-weight: 600; }
+.robust .table-wrap { border: 0; }
+.tips { margin: 0; display: grid; grid-template-columns: minmax(0, 18ch) minmax(0, 1fr); gap: 6px 14px; font-size: 13px; }
+.tips dt { font-weight: 600; }
+.tips dd { margin: 0; color: var(--ink-soft); }
+@media (max-width: 520px) { .tips { grid-template-columns: minmax(0, 1fr); gap: 2px; } .tips dd { margin-bottom: 6px; } }
 
 /* settings cards (fitted) */
 .settings { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
