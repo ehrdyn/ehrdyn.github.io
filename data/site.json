@@ -1,0 +1,78 @@
+{
+ "eyebrow": "KDD 2027 · Datasets and Benchmarks · Release 2.3.0",
+ "authors": [
+  "Yunsung Chung",
+  "Han Feng",
+  "Nassir Marrouche",
+  "Jihun Hamm"
+ ],
+ "affiliation": "Tulane University",
+ "links": [
+  {
+   "key": "paper",
+   "href": null
+  },
+  {
+   "key": "code",
+   "label": "Code",
+   "href": "https://github.com/cys1102/ehrdyn"
+  },
+  {
+   "key": "use",
+   "label": "Quickstart",
+   "href": "#use"
+  },
+  {
+   "key": "cite",
+   "label": "Cite",
+   "href": "#cite"
+  }
+ ],
+ "bibtex": "@inproceedings{chung2027ehrdyn,\n  title     = {{EHRDyn}: A Benchmark for Offline Reinforcement Learning from {EHRs} with Complementary Simulators},\n  author    = {Chung, Yunsung and Feng, Han and Marrouche, Nassir and Hamm, Jihun},\n  booktitle = {Proceedings of the 33rd ACM SIGKDD Conference on Knowledge Discovery and Data Mining V.1 (KDD 2027)},\n  year      = {2027}\n}",
+ "task_scale": [
+  {
+   "name": "Sepsis",
+   "subjects": "21,072",
+   "episodes": "25,304",
+   "decisions": "202,025"
+  },
+  {
+   "name": "Respiratory support",
+   "subjects": "20,604",
+   "episodes": "23,928",
+   "decisions": "139,185"
+  },
+  {
+   "name": "Shock",
+   "subjects": "41,585",
+   "episodes": "55,161",
+   "decisions": "430,720"
+  },
+  {
+   "name": "AKI",
+   "subjects": "19,403",
+   "episodes": "25,037",
+   "decisions": "214,356"
+  },
+  {
+   "name": "HF decongestion",
+   "subjects": "25,826",
+   "episodes": "29,665",
+   "decisions": "233,986"
+  }
+ ],
+ "steps": [
+  {
+   "key": "use_step_install",
+   "code": "git clone https://github.com/cys1102/ehrdyn && cd ehrdyn\npip install ."
+  },
+  {
+   "key": "use_step_env",
+   "code": "ehrdyn-icu controlled-21-method-smoke --profile aki \\\n  --environment-seed 171901 --output smoke.json"
+  },
+  {
+   "key": "use_step_eval",
+   "code": "ehrdyn-icu evaluate-world-model-full \\\n  --entrant <entrant.json> --output results/"
+  }
+ ]
+}

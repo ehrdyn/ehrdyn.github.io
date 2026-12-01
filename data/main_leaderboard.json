@@ -1,0 +1,185 @@
+{
+ "source": "camera-ready appendix tab:leaderboard",
+ "metric": "gain in R_fix over minimum action",
+ "rows": [
+  {
+   "paper_name": "Persistence",
+   "method": "Persistence",
+   "group": "baseline",
+   "site_key": "Persistence + planner",
+   "public": 0.091,
+   "fresh": [
+    0.102,
+    0.098,
+    0.106
+   ],
+   "withheld": [
+    0.091,
+    0.089,
+    0.093
+   ]
+  },
+  {
+   "paper_name": "HGB",
+   "method": "HGB residual",
+   "group": "model",
+   "site_key": "HGB residual + planner",
+   "public": 0.07,
+   "fresh": [
+    0.087,
+    0.081,
+    0.093
+   ],
+   "withheld": [
+    0.075,
+    0.073,
+    0.078
+   ]
+  },
+  {
+   "paper_name": "Deterministic GRU-D",
+   "method": "Deterministic GRU-D",
+   "group": "model",
+   "site_key": "Deterministic GRU-D + planner",
+   "public": 0.084,
+   "fresh": [
+    0.131,
+    0.123,
+    0.14
+   ],
+   "withheld": [
+    0.106,
+    0.102,
+    0.109
+   ]
+  },
+  {
+   "paper_name": "Causal Transformer",
+   "method": "Causal Transformer",
+   "group": "model",
+   "site_key": "Causal Transformer + planner",
+   "public": 0.091,
+   "fresh": [
+    0.107,
+    0.103,
+    0.111
+   ],
+   "withheld": [
+    0.089,
+    0.087,
+    0.09
+   ]
+  },
+  {
+   "paper_name": "Categorical RSSM",
+   "method": "Categorical RSSM",
+   "group": "model",
+   "site_key": "Categorical RSSM + planner",
+   "public": 0.091,
+   "fresh": [
+    0.097,
+    0.093,
+    0.101
+   ],
+   "withheld": [
+    0.091,
+    0.089,
+    0.092
+   ]
+  },
+  {
+   "paper_name": "Single-Gaussian GRU-D",
+   "method": "Single-Gaussian GRU-D",
+   "group": "model",
+   "site_key": "Single Gaussian + planner",
+   "public": 0.087,
+   "fresh": [
+    0.097,
+    0.09,
+    0.105
+   ],
+   "withheld": [
+    0.099,
+    0.096,
+    0.102
+   ]
+  },
+  {
+   "paper_name": "Gaussian ensemble",
+   "method": "Gaussian ensemble",
+   "group": "model",
+   "site_key": "Gaussian ensemble + planner",
+   "public": 0.095,
+   "fresh": [
+    0.086,
+    0.079,
+    0.094
+   ],
+   "withheld": [
+    0.085,
+    0.082,
+    0.089
+   ]
+  },
+  {
+   "paper_name": "Discrete BCQ",
+   "method": "Discrete BCQ",
+   "group": "modelfree",
+   "site_key": "Discrete BCQ",
+   "public": -0.178,
+   "fresh": null,
+   "withheld": null
+  },
+  {
+   "paper_name": "Observed-history severity rule",
+   "method": "Observed-history severity rule",
+   "group": "reference",
+   "site_key": null,
+   "public": 0.392,
+   "fresh": [
+    0.404,
+    0.394,
+    0.414
+   ],
+   "withheld": [
+    0.389,
+    0.384,
+    0.394
+   ]
+  },
+  {
+   "paper_name": "History-only planner",
+   "method": "True-dynamics planner",
+   "group": "reference",
+   "site_key": null,
+   "public": 0.318,
+   "fresh": [
+    0.325,
+    0.314,
+    0.335
+   ],
+   "withheld": [
+    0.314,
+    0.309,
+    0.318
+   ]
+  },
+  {
+   "paper_name": "Fully observed optimum",
+   "method": "Fully observed optimum",
+   "group": "reference",
+   "site_key": null,
+   "public": 0.619,
+   "fresh": [
+    0.673,
+    0.661,
+    0.685
+   ],
+   "withheld": [
+    0.63,
+    0.624,
+    0.635
+   ]
+  }
+ ]
+}

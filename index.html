@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>EHRDyn Leaderboard</title>
+<title>EHRDyn Benchmark</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="EHRDyn: a benchmark for offline reinforcement learning from electronic health records, with fitted simulators and controlled environments.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:wght@400;600&family=Public+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
@@ -13,91 +15,104 @@
 <div class="page">
   <header class="masthead">
     <p class="eyebrow" id="eyebrow"></p>
-    <h1 id="site-title"></h1>
+    <h1 id="site-title">EHRDyn</h1>
     <p class="tagline" id="tagline"></p>
-    <p class="intro" id="intro"></p>
-    <details class="howto" id="howto">
+    <p class="authors" id="authors"></p>
+    <nav class="actions" aria-label="Project links" id="actions"></nav>
+  </header>
+
+  <section class="findings" id="findings" aria-label="Key findings"></section>
+
+  <section class="block" id="leaderboard" aria-labelledby="leaderboard-heading">
+    <div class="block-head">
+      <h2 id="leaderboard-heading"></h2>
+      <p class="lede" id="leaderboard-intro"></p>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Leaderboard views">
+      <button type="button" role="tab" id="tab-controlled" data-tab="controlled" aria-selected="true" aria-controls="controlled"></button>
+      <button type="button" role="tab" id="tab-fitted" data-tab="fitted" aria-selected="false" aria-controls="fitted"></button>
+      <button type="button" role="tab" id="tab-per_task" data-tab="per_task" aria-selected="false" aria-controls="per_task"></button>
+      <button type="button" role="tab" id="tab-ope" data-tab="ope" aria-selected="false" aria-controls="ope"></button>
+    </nav>
+
+    <section class="panel" id="controlled" role="tabpanel" aria-labelledby="tab-controlled">
+      <p class="note" id="controlled-note"></p>
+      <figure class="chart" id="ladder"></figure>
+      <p class="legend" id="ladder-legend"></p>
+      <div class="table-wrap"><table id="controlled-table" class="grouped"><thead></thead><tbody></tbody></table></div>
+      <button type="button" class="more" id="controlled-more" aria-expanded="false"></button>
+    </section>
+
+    <section class="panel" id="fitted" role="tabpanel" aria-labelledby="tab-fitted" hidden>
+      <div class="settings" id="settings"></div>
+      <p class="note" id="fitted-note"></p>
+      <figure class="chart" id="forest"></figure>
+      <div class="table-wrap"><table id="fitted-table" class="grouped"><thead></thead><tbody></tbody></table></div>
+      <button type="button" class="more" id="fitted-more" aria-expanded="false"></button>
+    </section>
+
+    <section class="panel" id="per_task" role="tabpanel" aria-labelledby="tab-per_task" hidden>
+      <div class="panel-head">
+        <p class="note" id="per-task-note"></p>
+        <div class="toggle" role="group" aria-label="Simulator family">
+          <button type="button" data-family="controlled" aria-pressed="true" id="heat-controlled"></button>
+          <button type="button" data-family="fitted" aria-pressed="false" id="heat-fitted"></button>
+        </div>
+      </div>
+      <div class="table-wrap"><table id="heat-table" class="heat"><thead><tr></tr></thead><tbody></tbody></table></div>
+      <p class="scale-key"><span id="scale-low"></span><span class="ramp" aria-hidden="true"></span><span id="scale-high"></span></p>
+    </section>
+
+    <section class="panel" id="ope" role="tabpanel" aria-labelledby="tab-ope" hidden>
+      <p class="note" id="ope-note"></p>
+      <div class="ope-grid">
+        <div class="card">
+          <h3 id="ope-controlled-title"></h3>
+          <div class="table-wrap flat"><table class="ope-table" data-family="Controlled"><thead><tr></tr></thead><tbody></tbody></table></div>
+        </div>
+        <div class="card">
+          <h3 id="ope-fitted-title"></h3>
+          <div class="table-wrap flat"><table class="ope-table" data-family="EHR-fitted"><thead><tr></tr></thead><tbody></tbody></table></div>
+        </div>
+      </div>
+    </section>
+
+    <details class="howto">
       <summary id="howto-summary"></summary>
       <ul id="how-to-read"></ul>
     </details>
-  </header>
-
-  <nav class="tabs" role="tablist" aria-label="Sections">
-    <button role="tab" id="tab-policies" data-tab="policies" aria-selected="true"></button>
-    <button role="tab" id="tab-per_task" data-tab="per_task" aria-selected="false"></button>
-    <button role="tab" id="tab-ope" data-tab="ope" aria-selected="false"></button>
-    <button role="tab" id="tab-about" data-tab="about" aria-selected="false"></button>
-  </nav>
-
-  <section class="panel" id="policies" role="tabpanel">
-    <div class="panel-head">
-      <h2 id="policies-heading"></h2>
-      <div class="toggle" role="group" aria-label="Simulator family">
-        <button data-family="fitted" aria-pressed="true" id="fam-fitted-1"></button>
-        <button data-family="controlled" aria-pressed="false" id="fam-controlled-1"></button>
-      </div>
-    </div>
-    <p class="note" id="policies-note"></p>
-    <figure class="forest" id="forest" aria-label="Difference from the best single control with 95% intervals"></figure>
-    <p class="legend"><span class="key key-above"></span><span id="legend-above"></span><span class="key key-zero"></span><span id="legend-zero"></span><span class="key key-below"></span><span id="legend-below"></span></p>
-    <div class="table-tools">
-      <label class="visually-hidden" for="search" id="search-label"></label>
-      <input id="search" type="search" autocomplete="off">
-    </div>
-    <div class="table-wrap">
-      <table id="policy-table">
-        <thead><tr></tr></thead>
-        <tbody></tbody>
-      </table>
-    </div>
-    <p class="note small" id="tasks-above-note"></p>
   </section>
 
-  <section class="panel" id="per_task" role="tabpanel" hidden>
-    <div class="panel-head">
-      <h2 id="per-task-heading"></h2>
-      <div class="toggle" role="group" aria-label="Simulator family">
-        <button data-family="fitted" aria-pressed="true" id="fam-fitted-2"></button>
-        <button data-family="controlled" aria-pressed="false" id="fam-controlled-2"></button>
-      </div>
+  <section class="block" id="tasks" aria-labelledby="tasks-heading">
+    <div class="block-head">
+      <h2 id="tasks-heading"></h2>
+      <p class="lede" id="tasks-intro"></p>
     </div>
-    <p class="note" id="per-task-note"></p>
-    <div class="table-wrap">
-      <table id="heat-table" class="heat">
-        <thead><tr></tr></thead>
-        <tbody></tbody>
-      </table>
-    </div>
-    <p class="scale-key"><span id="scale-low"></span><span class="ramp" aria-hidden="true"></span><span id="scale-high"></span></p>
+    <div class="task-grid" id="task-grid"></div>
   </section>
 
-  <section class="panel" id="ope" role="tabpanel" hidden>
-    <h2 id="ope-heading"></h2>
-    <p class="note" id="ope-note"></p>
-    <div class="ope-grid">
-      <div class="card">
-        <h3 id="ope-fitted-title"></h3>
-        <div class="table-wrap"><table class="ope-table" data-family="EHR-fitted"><thead><tr></tr></thead><tbody></tbody></table></div>
-      </div>
-      <div class="card">
-        <h3 id="ope-controlled-title"></h3>
-        <div class="table-wrap"><table class="ope-table" data-family="Controlled"><thead><tr></tr></thead><tbody></tbody></table></div>
-      </div>
+  <section class="block" id="use" aria-labelledby="use-heading">
+    <div class="block-head">
+      <h2 id="use-heading"></h2>
+      <p class="lede" id="use-intro"></p>
     </div>
+    <ol class="steps" id="use-steps"></ol>
+    <p class="note small" id="use-credentialed"></p>
   </section>
 
-  <section class="panel" id="about" role="tabpanel" hidden>
-    <div class="about-grid">
-      <div>
-        <h2 id="about-heading"></h2>
-        <p id="about-text"></p>
-        <h2 id="submit-heading"></h2>
-        <p id="submit-text"></p>
+  <section class="block two-col" id="submit-cite">
+    <div class="stack">
+      <h2 id="submit-heading"></h2>
+      <p id="submit-text"></p>
+      <h3 id="caveats-heading"></h3>
+      <ul class="caveats" id="caveats"></ul>
+    </div>
+    <div class="stack" id="cite">
+      <h2 id="cite-heading"></h2>
+      <div class="code-block">
+        <button type="button" class="copy" id="copy-bib"></button>
+        <pre><code id="bibtex"></code></pre>
       </div>
-      <aside class="card caveats">
-        <h3 id="caveats-heading"></h3>
-        <ul id="caveats"></ul>
-      </aside>
     </div>
   </section>
 

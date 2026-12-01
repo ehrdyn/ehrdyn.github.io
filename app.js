@@ -1,180 +1,341 @@
-// EHRDyn leaderboard: static page. Reads data/*.json (aggregate paper results) and data/copy.json (page text).
+// EHRDyn website: static page. Reads data/*.json (aggregate camera-ready results), data/site.json (links, citation)
+// and data/copy.json (page text, written separately).
 (function () {
   "use strict";
-  const state = { tab: "policies", family: "fitted", sortKey: "diff", sortDir: "desc", query: "" };
-  let copy = {}, board = [], perTask = [], ope = [];
+  const state = { tab: "controlled", heatFamily: "controlled", allControlled: false, allFitted: false };
+  let copy = {}, site = {}, board = [], perTask = [], ope = [], main = [], settings = [];
 
   const $ = (sel, root = document) => root.querySelector(sel);
   const el = (tag, attrs = {}, text) => {
     const node = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+    if (text !== undefined && text !== null) node.textContent = text;
+    return node;
+  };
+  const svgEl = (tag, attrs = {}, text) => {
+    const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
     if (text !== undefined) node.textContent = text;
     return node;
   };
-  const svgEl = (tag, attrs = {}) => {
-    const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
-    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
-    return node;
+  const fmt = (x, d = 3) => (x === null || x === undefined || Number.isNaN(x) ? "—" : Number(x).toFixed(d));
+  const signed = (x) => (Math.abs(x) < 5e-4 ? "0.000" : (x > 0 ? "+" : "−") + Math.abs(x).toFixed(3));
+  const interval = (lo, hi) => `[${signed(lo)}, ${signed(hi)}]`;
+  const nmaeFmt = (x) => (Math.abs(x) >= 1000 ? Number(x).toExponential(1).replace("e+", "e") : Number(x).toFixed(3));
+  const setText = (id, key) => { const n = document.getElementById(id); if (n) n.textContent = copy[key] || ""; };
+
+  // Display names: the shared four-step planner is named once in the group heading, not on every row.
+  const SHORT = {
+    "Persistence + planner": "Persistence", "HGB residual + planner": "HGB residual",
+    "Deterministic GRU-D + planner": "Deterministic GRU-D", "Causal Transformer + planner": "Causal Transformer",
+    "Categorical RSSM + planner": "Categorical RSSM", "Single Gaussian + planner": "Single-Gaussian GRU-D",
+    "Gaussian ensemble + planner": "Gaussian ensemble",
   };
-  const fmt = (x, digits = 3) => (x === null || x === undefined || Number.isNaN(x) ? "—" : Number(x).toFixed(digits));
-  const signed = (x) => (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x).toFixed(3);
-  const nmaeFmt = (x) => (Math.abs(x) >= 1000 ? Number(x).toExponential(2).replace("e+", "e") : Number(x).toFixed(3));
-  const setText = (id, key) => { const node = document.getElementById(id); if (node) node.textContent = copy[key] || ""; };
+  const short = (m) => SHORT[m] || m;
+  const GROUP_OF = { "Fixed control": "fixed", "Model-free": "modelfree", "Latent imagination": "latent",
+    "Transition model + planner": "model" };
+  const groupOf = (r) => (r.method === "Persistence + planner" ? "baseline" : GROUP_OF[r.family]);
+  const GROUP_ORDER = ["reference", "baseline", "model", "modelfree", "latent", "fixed"];
+  const COLOR = { reference: "var(--ref)", baseline: "var(--baseline)", model: "var(--accent)",
+    modelfree: "var(--modelfree)", latent: "var(--modelfree)", fixed: "var(--muted-mark)" };
 
-  function cols() {
-    const f = state.family;
-    return { mean: f + "_mean", diff: f + "_diff", lo: f + "_lo", hi: f + "_hi" };
-  }
-  function status(row) {
-    const c = cols();
-    if (row[c.lo] > 0) return "above";
-    if (row[c.hi] < 0) return "below";
-    return "zero";
-  }
-
-  function fillCopy() {
-    document.title = copy.site_title || "EHRDyn Leaderboard";
-    setText("site-title", "site_title"); setText("tagline", "tagline"); setText("intro", "intro");
-    setText("eyebrow", "eyebrow"); setText("howto-summary", "howto_summary");
-    const list = $("#how-to-read"); list.replaceChildren(...(copy.how_to_read || []).map((t) => el("li", {}, t)));
-    for (const t of ["policies", "per_task", "ope", "about"]) setText("tab-" + t, "tab_" + t);
-    for (const i of [1, 2]) { setText("fam-fitted-" + i, "family_fitted_label"); setText("fam-controlled-" + i, "family_controlled_label"); }
-    setText("policies-heading", "policies_heading"); setText("per-task-heading", "per_task_heading");
-    setText("per-task-note", "per_task_note"); setText("ope-heading", "ope_heading"); setText("ope-note", "ope_note");
-    setText("ope-fitted-title", "ope_fitted_title"); setText("ope-controlled-title", "ope_controlled_title");
-    setText("legend-above", "legend_above"); setText("legend-zero", "legend_zero"); setText("legend-below", "legend_below");
-    setText("scale-low", "scale_low"); setText("scale-high", "scale_high"); setText("search-label", "search_label");
-    setText("tasks-above-note", "tasks_above_note");
-    setText("about-heading", "about_heading"); setText("about-text", "about_text");
-    setText("submit-heading", "submit_heading"); setText("submit-text", "submit_text");
-    setText("caveats-heading", "caveats_heading"); setText("footer", "footer");
+  // ---------- masthead, findings, static sections ----------
+  function fillStatic() {
+    $("#eyebrow").textContent = site.eyebrow || "";
+    setText("tagline", "tagline");
+    $("#authors").textContent = (site.authors || []).join(", ") + (site.affiliation ? " · " + site.affiliation : "");
+    $("#actions").replaceChildren(...(site.links || []).map((l) => {
+      const label = l.key === "paper" ? copy.paper_pending : l.label;
+      if (!l.href) return el("span", { class: "action pending", "aria-disabled": "true" }, label);
+      const external = /^https?:/.test(l.href);
+      const a = el("a", { class: "action" + (l.key === "code" ? " primary" : ""), href: l.href }, label);
+      if (external) { a.setAttribute("target", "_blank"); a.setAttribute("rel", "noopener"); }
+      return a;
+    }));
+    $("#findings").replaceChildren(...(copy.findings || []).map((f) => {
+      const card = el("article", { class: "finding" });
+      card.append(el("p", { class: "finding-value" }, f.value), el("h3", {}, f.label), el("p", {}, f.detail));
+      return card;
+    }));
+    for (const [id, key] of [["leaderboard-heading", "leaderboard_heading"], ["leaderboard-intro", "leaderboard_intro"],
+      ["controlled-note", "controlled_note"], ["fitted-note", "fitted_note"], ["per-task-note", "per_task_note"],
+      ["ope-note", "ope_note"], ["ope-fitted-title", "ope_fitted_title"], ["ope-controlled-title", "ope_controlled_title"],
+      ["scale-low", "scale_low"], ["scale-high", "scale_high"], ["howto-summary", "howto_summary"],
+      ["tasks-heading", "tasks_heading"], ["tasks-intro", "tasks_intro"], ["use-heading", "use_heading"],
+      ["use-intro", "use_intro"], ["use-credentialed", "use_credentialed_note"], ["submit-heading", "submit_heading"],
+      ["submit-text", "submit_text"], ["caveats-heading", "caveats_heading"], ["cite-heading", "cite_heading"],
+      ["copy-bib", "copy_label"], ["footer", "footer"]]) setText(id, key);
+    for (const t of ["controlled", "fitted", "per_task", "ope"]) setText("tab-" + t, "tab_" + t);
+    $("#heat-controlled").textContent = copy.tab_controlled || "";
+    $("#heat-fitted").textContent = copy.tab_fitted || "";
+    $("#how-to-read").replaceChildren(...(copy.how_to_read || []).map((t) => el("li", {}, t)));
     $("#caveats").replaceChildren(...(copy.caveats || []).map((t) => el("li", {}, t)));
-    $("#search").placeholder = copy.search_placeholder || "";
+    $("#bibtex").textContent = site.bibtex || "";
+
+    $("#settings").replaceChildren(...settings.map((s) => {
+      const key = s.setting === "standard" ? "standard" : "stronger";
+      const card = el("article", { class: "setting " + (s.methods_above_zero > 0 ? "pos" : "neutral") });
+      card.append(el("h3", {}, copy[`setting_${key}_title`]),
+        el("p", { class: "setting-value" }, `${signed(s.gain)} ${interval(s.lo, s.hi)}`),
+        el("p", {}, copy[`setting_${key}_text`]));
+      return card;
+    }));
+
+    const tasks = copy.tasks || [];
+    $("#task-grid").replaceChildren(...tasks.map((t, i) => {
+      const scale = (site.task_scale || [])[i] || {};
+      const card = el("article", { class: "task" });
+      const dl = el("dl");
+      dl.append(el("dt", {}, copy.task_action_label), el("dd", {}, t.action),
+        el("dt", {}, copy.task_reward_label), el("dd", {}, t.reward),
+        el("dt", {}, copy.task_scale_label),
+        el("dd", { class: "data" }, `${scale.subjects} / ${scale.episodes} / ${scale.decisions}`));
+      card.append(el("h3", {}, t.name), dl);
+      return card;
+    }));
+
+    $("#use-steps").replaceChildren(...(site.steps || []).map((s) => {
+      const li = el("li");
+      const block = el("div", { class: "code-block" });
+      const pre = el("pre"); pre.append(el("code", {}, s.code));
+      block.append(pre);
+      li.append(el("p", {}, copy[s.key]), block);
+      return li;
+    }));
+
+    $("#copy-bib").addEventListener("click", () => {
+      const done = () => { $("#copy-bib").textContent = copy.copied_label || ""; setTimeout(() => setText("copy-bib", "copy_label"), 1800); };
+      const select = () => { const r = document.createRange(); r.selectNodeContents($("#bibtex")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); };
+      try {
+        navigator.clipboard.writeText(site.bibtex).then(done, select);
+      } catch (e) { select(); }
+    });
   }
 
-  // ---------- policies: forest plot ----------
-  function drawForest() {
-    const c = cols();
-    const rows = board.slice().sort((a, b) => b[c.diff] - a[c.diff]);
-    const fig = $("#forest");
-    const width = Math.max(320, fig.clientWidth || 720);
-    const narrow = width < 560;
-    const labelW = narrow ? 150 : 230, right = 56, rowH = 22, top = 26, bottom = 34;
-    const height = top + rows.length * rowH + bottom;
-    const lo = Math.min(...rows.map((r) => r[c.lo]), 0), hi = Math.max(...rows.map((r) => r[c.hi]), 0);
-    const pad = (hi - lo) * 0.05;
-    const x0 = labelW, x1 = width - right;
-    const sx = (v) => x0 + ((v - (lo - pad)) / (hi + pad - (lo - pad))) * (x1 - x0);
-    const svg = svgEl("svg", { viewBox: `0 0 ${width} ${height}`, width: "100%", role: "img",
-      "aria-label": copy.chart_axis_label || "" });
-    const step = niceStep((hi - lo) / (narrow ? 4 : 7));
-    for (let t = Math.ceil((lo - pad) / step) * step; t <= hi + pad + 1e-9; t += step) {
-      const x = sx(t);
-      svg.append(svgEl("line", { x1: x, x2: x, y1: top - 6, y2: height - bottom + 4, class: Math.abs(t) < 1e-9 ? "zero" : "grid" }));
-      const g = svgEl("g", { class: "tick" });
-      const label = svgEl("text", { x, y: height - bottom + 18, "text-anchor": "middle" });
-      label.textContent = Math.abs(t) < 1e-9 ? "0" : (t > 0 ? "+" : "−") + Math.abs(t).toFixed(step < 0.1 ? 2 : 1);
-      g.append(label); svg.append(g);
-    }
-    const axis = svgEl("text", { x: (x0 + x1) / 2, y: height - 4, "text-anchor": "middle" });
-    axis.textContent = copy.chart_axis_label || ""; axis.setAttribute("class", "axis-label");
-    svg.append(axis);
-    rows.forEach((r, i) => {
-      const y = top + i * rowH + rowH / 2;
-      const s = status(r);
-      const color = s === "above" ? "var(--accent)" : s === "below" ? "var(--below)" : "var(--muted-mark)";
-      const name = svgEl("text", { x: labelW - 10, y: y + 4, "text-anchor": "end" });
-      name.textContent = r.method; svg.append(name);
-      svg.append(svgEl("line", { x1: sx(r[c.lo]), x2: sx(r[c.hi]), y1: y, y2: y, stroke: color, "stroke-width": 2.5, "stroke-linecap": "round" }));
-      svg.append(svgEl("circle", { cx: sx(r[c.diff]), cy: y, r: 4.2, fill: color }));
-      const val = svgEl("text", { x: width - right + 8, y: y + 4, class: "tick" });
-      val.setAttribute("font-family", "var(--font-data)"); val.setAttribute("font-size", "11");
-      val.textContent = signed(r[c.diff]); svg.append(val);
-    });
-    fig.replaceChildren(svg);
-  }
+  // ---------- shared chart helpers ----------
   function niceStep(raw) {
     const p = Math.pow(10, Math.floor(Math.log10(raw)));
     const n = raw / p;
     return (n < 1.5 ? 1 : n < 3 ? 2 : n < 7 ? 5 : 10) * p;
   }
+  function splitLabel(text, max) {
+    if (text.length <= max) return [text];
+    const words = text.split(" "); const lines = [""];
+    for (const w of words) {
+      const cur = lines[lines.length - 1];
+      if (cur && (cur + " " + w).length > max) lines.push(w); else lines[lines.length - 1] = cur ? cur + " " + w : w;
+    }
+    return lines.slice(0, 2);
+  }
+  // rows: [{label, group, header?}] with points [{v, lo, hi, shape}]; returns svg
+  function drawRows(fig, rows, domain, opts) {
+    const width = Math.max(300, Math.round(fig.clientWidth || 720));
+    const narrow = width < 560;
+    const labelW = narrow ? Math.round(width * 0.36) : 210, right = narrow ? 10 : 24;
+    const rowH = narrow ? 30 : 26, headH = 24, top = 30, bottom = 40;
+    let y = top; const layout = [];
+    for (const r of rows) { if (r.header) { layout.push({ ...r, y: y + headH - 8 }); y += headH; } else { layout.push({ ...r, y: y + rowH / 2 }); y += rowH; } }
+    const height = y + bottom;
+    const [lo, hi] = domain;
+    const x0 = labelW + 8, x1 = width - right;
+    const sx = (v) => x0 + ((v - lo) / (hi - lo)) * (x1 - x0);
+    const svg = svgEl("svg", { viewBox: `0 0 ${width} ${height}`, width, height, role: "img", "aria-label": copy.chart_axis_label || "" });
+    if (opts.band) {
+      const [b0, b1] = opts.band;
+      const ys = layout.filter((r) => !r.header && (r.group === "model" || r.group === "baseline")).map((r) => r.y);
+      if (ys.length) {
+        const yb0 = Math.min(...ys) - rowH / 2 + 2, yb1 = Math.max(...ys) + rowH / 2 - 2;
+        svg.append(svgEl("rect", { x: sx(b0), y: yb0, width: Math.max(2, sx(b1) - sx(b0)), height: yb1 - yb0, class: "band" }));
+        if (copy.band_label && !narrow) svg.append(svgEl("text", { x: sx(b1) + 6, y: yb1 - 4, class: "annot" }, copy.band_label));
+      }
+    }
+    const step = niceStep((hi - lo) / (narrow ? 4 : 8));
+    for (let t = Math.ceil(lo / step) * step; t <= hi + 1e-9; t += step) {
+      const x = sx(t), zero = Math.abs(t) < 1e-9;
+      svg.append(svgEl("line", { x1: x, x2: x, y1: top - 8, y2: height - bottom + 4, class: zero ? "zero" : "grid" }));
+      svg.append(svgEl("text", { x, y: height - bottom + 18, "text-anchor": "middle", class: "tick" },
+        zero ? "0" : (t > 0 ? "+" : "−") + Math.abs(t).toFixed(step < 0.1 ? 2 : 1)));
+    }
+    svg.append(svgEl("text", { x: (x0 + x1) / 2, y: height - 6, "text-anchor": "middle", class: "axis-label" }, copy.chart_axis_label || ""));
+    if (opts.zeroLabel) svg.append(svgEl("text", { x: sx(0) + 4, y: top - 12, class: "annot" }, opts.zeroLabel));
+    for (const r of layout) {
+      if (r.header) { svg.append(svgEl("text", { x: 0, y: r.y, class: "group-label" }, r.label)); continue; }
+      const lines = splitLabel(r.label, narrow ? 18 : 30);
+      const t = svgEl("text", { x: labelW, y: r.y + (lines.length === 1 ? 4 : -2), "text-anchor": "end", class: "row-label" });
+      lines.forEach((ln, i) => t.append(svgEl("tspan", { x: labelW, dy: i ? "1.1em" : "0" }, ln)));
+      svg.append(t);
+      const color = r.color || COLOR[r.group];
+      for (const p of r.points) {
+        const yy = r.y + (p.dy || 0);
+        if (p.lo !== undefined) svg.append(svgEl("line", { x1: sx(p.lo), x2: sx(p.hi), y1: yy, y2: yy, stroke: color, "stroke-width": 2, "stroke-linecap": "round" }));
+        const cx = sx(p.v);
+        if (p.shape === "tri") svg.append(svgEl("path", { d: `M${cx},${yy - 4.6} L${cx + 4.4},${yy + 3.2} L${cx - 4.4},${yy + 3.2} Z`, fill: color }));
+        else if (p.shape === "sq") svg.append(svgEl("rect", { x: cx - 3.6, y: yy - 3.6, width: 7.2, height: 7.2, fill: color }));
+        else if (p.shape === "open") svg.append(svgEl("circle", { cx, cy: yy, r: 4, fill: "var(--surface)", stroke: color, "stroke-width": 1.8 }));
+        else svg.append(svgEl("circle", { cx, cy: yy, r: 4.2, fill: color }));
+      }
+    }
+    if (opts.arrow) {
+      const a = layout.find((r) => r.key === opts.arrow.from), b = layout.find((r) => r.key === opts.arrow.to);
+      if (a && b) {
+        const ya = a.y - rowH / 2 + 3;
+        svg.append(svgEl("line", { x1: sx(opts.arrow.v0), x2: sx(opts.arrow.v1) - 6, y1: ya, y2: ya, class: "arrow", "marker-end": "url(#head)" }));
+        const defs = svgEl("defs"); const m = svgEl("marker", { id: "head", viewBox: "0 0 10 10", refX: 8, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto" });
+        m.append(svgEl("path", { d: "M0,0 L10,5 L0,10 Z", class: "arrow-head" })); defs.append(m); svg.prepend(defs);
+        if (copy.gap_label && !narrow) svg.append(svgEl("text", { x: (sx(opts.arrow.v0) + sx(opts.arrow.v1)) / 2, y: ya - 5, "text-anchor": "middle", class: "annot" }, copy.gap_label));
+      }
+    }
+    fig.replaceChildren(svg);
+  }
 
-  // ---------- policies: table ----------
-  function drawPolicyTable() {
-    const c = cols();
-    const fitted = state.family === "fitted";
-    const headers = [
-      ["method", copy.col_method, false], ["family", copy.col_family, false], ["mean", copy.col_mean, true],
-      ["diff", copy.col_diff, true], ["interval", copy.col_interval, true],
-    ];
-    if (fitted) headers.push(["tasks", copy.col_tasks_above, true]);
-    const tr = $("#policy-table thead tr");
-    tr.replaceChildren(...headers.map(([key, label, num]) => {
-      const th = el("th", { scope: "col", class: num ? "num" : "" });
-      if (state.sortKey === key) th.setAttribute("aria-sort", state.sortDir === "asc" ? "ascending" : "descending");
-      const b = el("button", { type: "button" }, label || "");
-      b.addEventListener("click", () => {
-        state.sortDir = state.sortKey === key && state.sortDir === "desc" ? "asc" : "desc";
-        state.sortKey = key; drawPolicyTable();
-      });
-      th.append(b); return th;
-    }));
-    const value = (r, key) => ({ method: r.method, family: r.family, mean: r[c.mean], diff: r[c.diff], interval: r[c.lo],
-      tasks: r.fitted_tasks_above_best_control }[key]);
-    const q = state.query.trim().toLowerCase();
-    const rows = board.filter((r) => !q || r.method.toLowerCase().includes(q) || r.family.toLowerCase().includes(q))
-      .sort((a, b) => {
-        const va = value(a, state.sortKey), vb = value(b, state.sortKey);
-        const cmp = typeof va === "string" ? va.localeCompare(vb) : va - vb;
-        return state.sortDir === "asc" ? cmp : -cmp;
-      });
-    $("#policy-table tbody").replaceChildren(...rows.map((r) => {
-      const s = status(r);
-      const row = el("tr", { "data-key": r.method });
-      row.append(el("td", { class: "method" }, r.method), el("td", {}, r.family),
-        el("td", { class: "num" }, fmt(r[c.mean])), el("td", { class: "num" }, signed(r[c.diff])));
-      const ci = el("td", { class: "num" });
-      ci.append(el("span", { class: "pill " + (s === "above" ? "" : s) }, `[${signed(r[c.lo])}, ${signed(r[c.hi])}]`));
-      row.append(ci);
-      if (fitted) row.append(el("td", { class: "num" }, String(r.fitted_tasks_above_best_control)));
-      return row;
-    }));
-    $("#tasks-above-note").hidden = !fitted;
+  // ---------- controlled: headroom ladder + grouped table ----------
+  function controlledRows() {
+    const byGroup = (g) => main.filter((r) => r.group === g);
+    const out = [];
+    for (const g of ["reference", "baseline", "model", "modelfree"]) {
+      const rs = byGroup(g); if (!rs.length) continue;
+      if (g === "reference") rs.sort((a, b) => b.public - a.public);
+      out.push({ header: true, label: copy["group_" + g] });
+      for (const r of rs) {
+        const points = [{ v: r.public, shape: "open", dy: -6 }];
+        if (r.fresh) points.push({ v: r.fresh[0], lo: r.fresh[1], hi: r.fresh[2], shape: "tri", dy: 0 });
+        if (r.withheld) points.push({ v: r.withheld[0], lo: r.withheld[1], hi: r.withheld[2], shape: "sq", dy: 6 });
+        out.push({ key: r.method, label: r.method, group: g, points });
+      }
+    }
+    return out;
+  }
+  function drawLadder() {
+    const rows = controlledRows();
+    const planners = main.filter((r) => r.group === "model" || r.group === "baseline");
+    const vals = planners.flatMap((r) => [r.public, r.fresh && r.fresh[0], r.withheld && r.withheld[0]]).filter((v) => v != null);
+    const persistence = main.find((r) => r.group === "baseline"), truth = main.find((r) => r.paper_name === "History-only planner");
+    drawRows($("#ladder"), rows, [-0.25, 0.75], {
+      band: [Math.min(...vals), Math.max(...vals)],
+      arrow: persistence && truth ? { from: truth.method, to: truth.method, v0: persistence.public, v1: truth.public } : null,
+      zeroLabel: copy.zero_label || "",
+    });
+    const items = [["open", copy.legend_public], ["tri", copy.legend_fresh], ["sq", copy.legend_withheld]];
+    $("#ladder-legend").replaceChildren(...items.map(([shape, label]) => { const s = el("span", { class: "legend-item" }); s.append(el("span", { class: "mark mark-" + shape, "aria-hidden": "true" }), el("span", {}, label)); return s; }),
+      el("span", { class: "legend-note" }, copy.legend_interval));
+  }
+  function drawControlledTable() {
+    const head = el("tr");
+    for (const [label, num] of [[copy.col_method, false], [copy.col_public, true], [copy.col_fresh, true], [copy.col_withheld, true]]) head.append(el("th", { scope: "col", class: num ? "num" : "" }, label));
+    $("#controlled-table thead").replaceChildren(head);
+    const body = [];
+    const groupRow = (label) => { const tr = el("tr", { class: "group" }); tr.append(el("th", { scope: "rowgroup", colspan: "4" }, label)); return tr; };
+    const ci = (x) => (x ? `${signed(x[0])} ${interval(x[1], x[2])}` : "—");
+    const shown = new Set(main.map((r) => r.site_key).filter(Boolean));
+    for (const g of ["reference", "baseline", "model", "modelfree"]) {
+      const rs = main.filter((r) => r.group === g).sort((a, b) => b.public - a.public);
+      if (!rs.length) continue;
+      body.push(groupRow(copy["group_" + g]));
+      for (const r of rs) {
+        const tr = el("tr", { class: "g-" + g });
+        tr.append(el("td", { class: "method" }, r.method), el("td", { class: "num" }, signed(r.public)), el("td", { class: "num" }, ci(r.fresh)), el("td", { class: "num" }, ci(r.withheld)));
+        body.push(tr);
+      }
+    }
+    if (state.allControlled) {
+      for (const g of ["modelfree", "latent", "fixed"]) {
+        const rs = board.filter((r) => groupOf(r) === g && !shown.has(r.method)).sort((a, b) => b.controlled_diff - a.controlled_diff);
+        if (!rs.length) continue;
+        body.push(groupRow(copy["group_" + g]));
+        for (const r of rs) {
+          const tr = el("tr", { class: "g-" + g });
+          tr.append(el("td", { class: "method" }, short(r.method)), el("td", { class: "num" }, signed(r.controlled_diff)), el("td", { class: "num" }, "—"), el("td", { class: "num" }, "—"));
+          body.push(tr);
+        }
+      }
+    }
+    $("#controlled-table tbody").replaceChildren(...body);
+    const more = $("#controlled-more");
+    more.textContent = state.allControlled ? copy.show_fewer : copy.show_all;
+    more.setAttribute("aria-expanded", String(state.allControlled));
+  }
+
+  // ---------- fitted: forest plot + grouped table ----------
+  function fittedSelection() {
+    if (state.allFitted) return board.slice();
+    const pick = new Set(["Behavior policy", "Persistence + planner"]);
+    for (const r of board) if (groupOf(r) === "model") pick.add(r.method);
+    for (const g of ["modelfree", "latent"]) {
+      const best = board.filter((r) => groupOf(r) === g).sort((a, b) => b.fitted_diff - a.fitted_diff)[0];
+      if (best) pick.add(best.method);
+    }
+    return board.filter((r) => pick.has(r.method));
+  }
+  function drawFitted() {
+    const sel = fittedSelection();
+    const rows = [];
+    for (const g of ["baseline", "model", "modelfree", "latent", "fixed"]) {
+      const rs = sel.filter((r) => groupOf(r) === g).sort((a, b) => b.fitted_diff - a.fitted_diff);
+      if (!rs.length) continue;
+      rows.push({ header: true, label: copy["group_" + g] });
+      for (const r of rs) {
+        const color = r.fitted_lo > 0 ? "var(--accent)" : r.fitted_hi < 0 ? "var(--below)" : COLOR[g];
+        rows.push({ key: r.method, label: short(r.method), group: g, color, points: [{ v: r.fitted_diff, lo: r.fitted_lo, hi: r.fitted_hi, shape: "dot" }] });
+      }
+    }
+    const lo = Math.min(...sel.map((r) => r.fitted_lo)), hi = Math.max(...sel.map((r) => r.fitted_hi));
+    drawRows($("#forest"), rows, [Math.floor((lo - 0.02) * 10) / 10, Math.ceil((hi + 0.02) * 10) / 10], { zeroLabel: copy.zero_label || "" });
+
+    const head = el("tr");
+    for (const [label, num] of [[copy.col_method, false], [copy.col_mean, true], [copy.col_gain, true], [copy.col_interval, true]]) head.append(el("th", { scope: "col", class: num ? "num" : "" }, label));
+    $("#fitted-table thead").replaceChildren(head);
+    const body = [];
+    for (const g of ["baseline", "model", "modelfree", "latent", "fixed"]) {
+      const rs = sel.filter((r) => groupOf(r) === g).sort((a, b) => b.fitted_diff - a.fitted_diff);
+      if (!rs.length) continue;
+      const gr = el("tr", { class: "group" }); gr.append(el("th", { scope: "rowgroup", colspan: "4" }, copy["group_" + g])); body.push(gr);
+      for (const r of rs) {
+        const s = r.fitted_lo > 0 ? "above" : r.fitted_hi < 0 ? "below" : "zero";
+        const tr = el("tr", { class: "g-" + g });
+        const cell = el("td", { class: "num" }); cell.append(el("span", { class: "pill " + s }, interval(r.fitted_lo, r.fitted_hi)));
+        tr.append(el("td", { class: "method" }, short(r.method)), el("td", { class: "num" }, fmt(r.fitted_mean)), el("td", { class: "num" }, signed(r.fitted_diff)), cell);
+        body.push(tr);
+      }
+    }
+    $("#fitted-table tbody").replaceChildren(...body);
+    const more = $("#fitted-more");
+    more.textContent = state.allFitted ? copy.show_fewer : copy.show_all;
+    more.setAttribute("aria-expanded", String(state.allFitted));
   }
 
   // ---------- per task heat table ----------
   function drawHeat() {
-    const fam = state.family === "fitted" ? "EHR-fitted" : "Controlled";
+    const fam = state.heatFamily === "fitted" ? "EHR-fitted" : "Controlled";
     const units = ["Sepsis", "Respiratory", "Shock", "AKI", "HF"];
     const rows = perTask.filter((r) => r.family === fam);
-    const methods = board.map((r) => r.method);
     const vals = rows.map((r) => r.control_scaled);
     const vmax = Math.max(1, ...vals), vmin = Math.min(0, ...vals);
-    $("#heat-table thead tr").replaceChildren(el("th", { scope: "col" }, copy.col_method || ""),
-      ...units.map((u) => el("th", { scope: "col", class: "num" }, u)));
+    $("#heat-table thead tr").replaceChildren(el("th", { scope: "col" }, copy.col_method || ""), ...units.map((u) => el("th", { scope: "col", class: "num" }, u)));
     const cs = getComputedStyle(document.documentElement);
-    const lo = cs.getPropertyValue("--heat-lo").trim(), hi = cs.getPropertyValue("--heat-hi").trim();
-    $("#heat-table tbody").replaceChildren(...methods.map((m) => {
-      const tr = el("tr", { "data-key": m });
-      tr.append(el("td", { class: "method" }, m));
+    const lo = cs.getPropertyValue("--heat-lo").trim(), hi = cs.getPropertyValue("--heat-hi").trim(), onHi = cs.getPropertyValue("--on-heat").trim();
+    const ordered = [];
+    for (const g of ["baseline", "model", "modelfree", "latent", "fixed"]) ordered.push(...board.filter((r) => groupOf(r) === g));
+    $("#heat-table tbody").replaceChildren(...ordered.map((b) => {
+      const tr = el("tr", { class: "g-" + groupOf(b) });
+      tr.append(el("td", { class: "method" }, short(b.method)));
       for (const u of units) {
-        const cell = rows.find((r) => r.method === m && r.unit === u);
+        const cell = rows.find((r) => r.method === b.method && r.unit === u);
         const v = cell ? cell.control_scaled : NaN;
         const t = Math.max(0, Math.min(1, (v - vmin) / (vmax - vmin)));
         const td = el("td", { class: "num" }, fmt(v, 2));
         td.style.background = `color-mix(in srgb, ${hi} ${Math.round(t * 85)}%, ${lo})`;
-        if (t > 0.6) td.style.color = "#ffffff";
+        if (t > 0.6) td.style.color = onHi;
         tr.append(td);
       }
       return tr;
     }));
+    for (const b of document.querySelectorAll("#per_task .toggle button")) b.setAttribute("aria-pressed", String(b.dataset.family === state.heatFamily));
   }
 
   // ---------- OPE tables ----------
   function drawOpe() {
     for (const table of document.querySelectorAll(".ope-table")) {
-      const fam = table.dataset.family;
-      const rows = ope.filter((r) => r.family === fam);
+      const rows = ope.filter((r) => r.family === table.dataset.family);
       const best = {
         nmae: Math.min(...rows.map((r) => r.nmae)),
         cov: rows.reduce((a, r) => (Math.abs(r.coverage90 - 0.9) < Math.abs(a - 0.9) ? r.coverage90 : a), rows[0].coverage90),
@@ -183,7 +344,7 @@
       table.querySelector("thead tr").replaceChildren(el("th", { scope: "col" }, copy.col_estimator || ""),
         ...[copy.col_nmae, copy.col_cov90, copy.col_spearman, copy.col_pairwise].map((l) => el("th", { scope: "col", class: "num" }, l || "")));
       table.querySelector("tbody").replaceChildren(...rows.map((r) => {
-        const tr = el("tr", { "data-key": r.estimator });
+        const tr = el("tr");
         tr.append(el("td", { class: "method" }, r.estimator),
           el("td", { class: "num" + (r.nmae === best.nmae ? " best" : "") }, nmaeFmt(r.nmae)),
           el("td", { class: "num" + (r.coverage90 === best.cov ? " best" : "") }, fmt(r.coverage90)),
@@ -194,30 +355,30 @@
     }
   }
 
+  const TABS = ["controlled", "fitted", "per_task", "ope"];
   function render() {
     for (const b of document.querySelectorAll(".tabs button")) b.setAttribute("aria-selected", String(b.dataset.tab === state.tab));
-    for (const p of document.querySelectorAll(".panel")) p.hidden = p.id !== state.tab;
-    for (const b of document.querySelectorAll(".toggle button")) b.setAttribute("aria-pressed", String(b.dataset.family === state.family));
-    $("#policies-note").textContent = copy["policies_note_" + state.family] || "";
-    if (state.tab === "policies") { drawForest(); drawPolicyTable(); }
+    for (const id of TABS) document.getElementById(id).hidden = id !== state.tab;
+    if (state.tab === "controlled") { drawLadder(); drawControlledTable(); }
+    if (state.tab === "fitted") drawFitted();
     if (state.tab === "per_task") drawHeat();
     if (state.tab === "ope") drawOpe();
   }
 
   function wire() {
-    for (const b of document.querySelectorAll(".tabs button")) b.addEventListener("click", () => {
-      state.tab = b.dataset.tab; render();
-      if (history.replaceState) history.replaceState(null, "", "#" + state.tab);
-    });
-    for (const b of document.querySelectorAll(".toggle button")) b.addEventListener("click", () => { state.family = b.dataset.family; render(); });
-    $("#search").addEventListener("input", (e) => { state.query = e.target.value; drawPolicyTable(); });
-    let pending;
-    window.addEventListener("resize", () => { clearTimeout(pending); pending = setTimeout(render, 120); });
-    const hash = location.hash.slice(1);
-    if (["policies", "per_task", "ope", "about"].includes(hash)) state.tab = hash;
+    for (const b of document.querySelectorAll(".tabs button")) b.addEventListener("click", () => { state.tab = b.dataset.tab; render(); });
+    $("#controlled-more").addEventListener("click", () => { state.allControlled = !state.allControlled; drawControlledTable(); });
+    $("#fitted-more").addEventListener("click", () => { state.allFitted = !state.allFitted; drawFitted(); });
+    for (const b of document.querySelectorAll("#per_task .toggle button")) b.addEventListener("click", () => { state.heatFamily = b.dataset.family; drawHeat(); });
+    let pending, lastW = window.innerWidth;
+    window.addEventListener("resize", () => { if (window.innerWidth === lastW) return; lastW = window.innerWidth; clearTimeout(pending); pending = setTimeout(render, 120); });
   }
 
-  Promise.all(["copy", "leaderboard", "per_task", "ope_estimators"].map((n) => fetch(`data/${n}.json`).then((r) => r.json())))
-    .then(([c, b, p, o]) => { copy = c; board = b; perTask = p; ope = o; fillCopy(); wire(); render(); })
-    .catch(() => { const t = document.getElementById("intro"); if (t) t.textContent = "The leaderboard data could not be loaded."; });
+  const names = ["copy", "site", "leaderboard", "per_task", "ope_estimators", "main_leaderboard", "fitted_settings"];
+  Promise.all(names.map((n) => fetch(`data/${n}.json`).then((r) => { if (!r.ok) throw new Error(n); return r.json(); })))
+    .then(([c, s, b, p, o, m, f]) => {
+      copy = c; site = s; board = b; perTask = p; ope = o; main = m.rows; settings = f.settings;
+      fillStatic(); wire(); render();
+    })
+    .catch(() => { const t = document.getElementById("tagline"); if (t) t.textContent = "The benchmark data could not be loaded. Reload the page to try again."; });
 })();
