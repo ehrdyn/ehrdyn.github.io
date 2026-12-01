@@ -1,10 +1,17 @@
 {
  "benchmark": "EHRDyn",
- "version": "2.2.0",
- "results_source": "KDD 2027 Datasets and Benchmarks submission, camera-ready revision (aggregate results)",
+ "version": "2.3.0",
+ "results_source": "KDD 2027 Datasets and Benchmarks camera-ready (aggregate results, run kdd277-repair-20261103T085755Z)",
  "fitted_best_single_control": "Behavior policy",
  "controlled_best_single_control": "Minimum action",
  "fitted_interval": "Monte Carlo-only 95% interval over the five fixed tasks",
  "controlled_interval": "profile-stratified environment bootstrap 95% interval (20,000 draws)",
- "generated": "2026-10-08"
+ "generated": "2026-12-01",
+ "source_sha256": {
+  "harmonized_controlled_simulator_policy_values.csv": "fe6733a67281583e3372396fd2f610fa5e4d96dca7334905646ec76a55894bb5",
+  "harmonized_fitted_simulator_estimator_summary.csv": "dcc25280ff764d4efbc34f47d3cfe87f2a91deca2ecea1659032e492103488f1",
+  "harmonized_fitted_simulator_policy_values.csv": "98153e2009f55a3dd7220ba58fdad2f29d74330a32d0aeafee86c5997e9b1bdd",
+  "harmonized_four_control_comparison.csv": "0ebd33d5b27ec6c2a8ec942ccbbebeea5a9e61b93fb8ffeda5909a75d4972a83",
+  "known_value_ope_summary.csv": "4ad1c791b649c1e73896dfb75faa694b4d2a8666026bed26fa1d149e81dd17b5"
+ }
 }
