@@ -124,7 +124,7 @@
   "Uncertainty limits how precisely the methods can be ranked.",
   "Returns measure outcomes under the simulator’s reward function."
  ],
- "footer": "The header shows release 2.4.0, and the camera-ready paper’s results were computed with release 2.3.0. Release 2.4.0 adds Gymnasium environments, offline dataset export, and a Colab notebook while keeping the benchmark environments and evaluation code unchanged, so the results are the same.",
+ "footer": "The site header shows release 2.4.4. The camera-ready paper’s results and the numbers here come from our research code after several corrections, including fixes to the shock-task anchor and the per-step reward table planners read in controlled environments with per-step rewards. Release 2.4.4 includes both fixes. Releases 2.2.0 through 2.4.3 lack both, and their result tables predate the corrections. Release 2.4.0 added Gymnasium environments, offline dataset export and a Colab notebook.",
  "group_model": "Planners using learned models",
  "zero_label": "Best fixed rule",
  "why_heading": "Why measure returns",

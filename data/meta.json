@@ -1,6 +1,6 @@
 {
  "benchmark": "EHRDyn",
- "version": "2.3.0",
+ "version": "2.4.4",
  "results_source": "KDD 2027 Datasets and Benchmarks camera-ready (aggregate results, run kdd277-repair-20261103T085755Z)",
  "fitted_best_single_control": "Behavior policy",
  "controlled_best_single_control": "Minimum action",

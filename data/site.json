@@ -1,5 +1,5 @@
 {
- "eyebrow": "KDD 2027 · Datasets and Benchmarks · Release 2.4.0",
+ "eyebrow": "KDD 2027 · Datasets and Benchmarks · Release 2.4.4",
  "authors": [
   "Yunsung Chung",
   "Han Feng",
@@ -20,7 +20,7 @@
   {
    "key": "colab",
    "label": "Open in Colab",
-   "href": "https://colab.research.google.com/github/cys1102/ehrdyn/blob/v2.4.0/notebooks/quickstart.ipynb"
+   "href": "https://colab.research.google.com/github/cys1102/ehrdyn/blob/v2.4.4/notebooks/quickstart.ipynb"
   },
   {
    "key": "use",
