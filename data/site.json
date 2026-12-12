@@ -1,5 +1,5 @@
 {
- "eyebrow": "KDD 2027 · Datasets and Benchmarks · Release 2.4.4",
+ "eyebrow": "KDD 2027 · Datasets and Benchmarks · Release 2.4.6",
  "authors": [
   "Yunsung Chung",
   "Han Feng",
@@ -9,8 +9,14 @@
  "affiliation": "Tulane University",
  "links": [
   {
-   "key": "paper",
-   "href": null
+   "key": "use",
+   "label": "Quickstart",
+   "href": "#use"
+  },
+  {
+   "key": "colab",
+   "label": "Open in Colab",
+   "href": "https://colab.research.google.com/github/cys1102/ehrdyn/blob/v2.4.6/notebooks/quickstart.ipynb"
   },
   {
    "key": "code",
@@ -18,19 +24,13 @@
    "href": "https://github.com/cys1102/ehrdyn"
   },
   {
-   "key": "colab",
-   "label": "Open in Colab",
-   "href": "https://colab.research.google.com/github/cys1102/ehrdyn/blob/v2.4.4/notebooks/quickstart.ipynb"
-  },
-  {
-   "key": "use",
-   "label": "Quickstart",
-   "href": "#use"
-  },
-  {
    "key": "cite",
    "label": "Cite",
    "href": "#cite"
+  },
+  {
+   "key": "paper",
+   "href": null
   }
  ],
  "bibtex": "@inproceedings{chung2027ehrdyn,\n  title     = {{EHRDyn}: A Benchmark for Offline Reinforcement Learning from {EHRs} with Complementary Simulators},\n  author    = {Chung, Yunsung and Feng, Han and Marrouche, Nassir and Hamm, Jihun},\n  booktitle = {Proceedings of the 33rd ACM SIGKDD Conference on Knowledge Discovery and Data Mining V.1 (KDD 2027)},\n  year      = {2027}\n}",
@@ -69,7 +69,11 @@
  "steps": [
   {
    "key": "use_step_install",
-   "code": "pip install \"ehrdyn-icu[gym]\""
+   "code": "python -m pip install \"ehrdyn-icu[gym]\""
+  },
+  {
+   "key": "use_step_reference",
+   "code": "python -m pip install \"ehrdyn-icu[fitted]\"\nehrdyn-icu controlled-reference-returns --output DIR"
   },
   {
    "key": "use_step_env",
@@ -81,7 +85,7 @@
   },
   {
    "key": "use_step_eval",
-   "code": "ehrdyn-icu evaluate-world-model-full \\\n  --entrant <entrant.json> --output results/"
+   "code": "ehrdyn-icu evaluate-world-model-full \\\n  --entrant entrant.json --output results/"
   }
  ]
 }

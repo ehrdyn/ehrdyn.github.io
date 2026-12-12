@@ -1,0 +1,79 @@
+WEBVTT
+
+00:00.000 --> 00:02.500
+Best forecasts in all 40 environments.
+
+00:02.500 --> 00:05.000
+Highest return in just 11.
+
+00:05.000 --> 00:07.667
+The ensemble had the lowest one-step RMSE.
+
+00:07.667 --> 00:10.333
+Now each tile flips to the return winner.
+
+00:10.333 --> 00:13.000
+Categorical RSSM won most often.
+
+00:13.000 --> 00:14.750
+We measured lost return.
+
+00:14.750 --> 00:16.500
+Lowest RMSE cost 0.032.
+
+00:16.500 --> 00:18.250
+Random choice cost 0.036.
+
+00:18.250 --> 00:20.000
+Almost the same loss.
+
+00:20.000 --> 00:22.000
+How much support did records offer?
+
+00:22.000 --> 00:24.000
+Median ESS/N was 0.00031 to 0.00108.
+
+00:24.000 --> 00:26.000
+Almost none for other policies.
+
+00:26.000 --> 00:28.000
+We tested six estimators.
+
+00:28.000 --> 00:30.000
+FQE ranked 0.644 of pairs correctly.
+
+00:30.000 --> 00:32.000
+Its 90% intervals covered 0.112.
+
+00:32.000 --> 00:34.000
+None did well on all three checks.
+
+00:34.000 --> 00:36.333
+Learned planners gained +0.07 to +0.09.
+
+00:36.333 --> 00:38.667
+Persistence gained +0.091.
+
+00:38.667 --> 00:41.000
+Learned models did no better.
+
+00:41.000 --> 00:43.333
+The optimum gained +0.619.
+
+00:43.333 --> 00:45.667
+Learned planners reached 11% to 15%.
+
+00:45.667 --> 00:48.000
+The oracle planner reached 51%.
+
+00:48.000 --> 00:51.000
+Did forecasts or estimates track returns?
+
+00:51.000 --> 00:54.000
+Neither reliably tracked measured returns.
+
+00:54.000 --> 00:57.000
+Explore the EHRDyn leaderboard.
+
+00:57.000 --> 01:00.000
+Get the code on GitHub.

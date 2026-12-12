@@ -10,16 +10,43 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:wght@400;600&family=Public+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="overview.css">
 </head>
 <body>
 <div class="page">
-  <header class="masthead">
-    <p class="eyebrow" id="eyebrow"></p>
-    <h1 id="site-title">EHRDyn</h1>
-    <p class="tagline" id="tagline"></p>
-    <p class="authors" id="authors"></p>
-    <nav class="actions" aria-label="Project links" id="actions"></nav>
+  <header class="overview">
+    <div class="masthead">
+      <p class="eyebrow" id="eyebrow"></p>
+      <h1 id="site-title">EHRDyn</h1>
+      <p class="tagline" id="tagline"></p>
+      <p class="authors" id="authors"></p>
+      <nav class="actions" aria-label="Project links" id="actions"></nav>
+    </div>
+    <figure class="video">
+      <video controls muted preload="none" poster="media/poster.png" src="media/ehrdyn-60s.mp4" aria-label="EHRDyn findings in 60 seconds">
+        <track kind="captions" src="media/ehrdyn-60s.vtt" srclang="en" label="English">
+      </video>
+      <figcaption><a href="media/ehrdyn-60s.mp4">60-second overview</a> <a href="media/ehrdyn-full.mp4">Full video (109 seconds)</a></figcaption>
+    </figure>
   </header>
+
+  <section class="findings" id="findings" aria-label="Key findings"></section>
+
+  <section class="block" id="selection" aria-labelledby="selection-title">
+    <div class="panel-head">
+      <h2 id="selection-title">Forecast pick vs return winner</h2>
+      <div class="toggle" role="radiogroup" aria-label="Choose a model by">
+        <label><input type="radio" name="criterion" value="rmse_pick" checked>Lowest one-step RMSE</label>
+        <label><input type="radio" name="criterion" value="return_winner">Highest return</label>
+      </div>
+    </div>
+    <p class="lede">Each tile represents one public controlled environment. Switch criteria to see which model wins in each.</p>
+    <div class="comparison">
+      <div id="tiles"></div>
+      <div id="counts" role="status" aria-atomic="true"></div>
+    </div>
+    <p id="loss"></p>
+  </section>
 
   <section class="intro-block two-col" aria-label="About EHRDyn">
     <div class="stack">
@@ -32,8 +59,6 @@
       <dl class="audience" id="audience"></dl>
     </div>
   </section>
-
-  <section class="findings" id="findings" aria-label="Key findings"></section>
 
   <section class="block" id="leaderboard" aria-labelledby="leaderboard-heading">
     <div class="block-head">
@@ -116,7 +141,10 @@
       <p class="lede" id="use-intro"></p>
     </div>
     <ol class="steps" id="use-steps"></ol>
-    <p class="note small" id="use-credentialed"></p>
+    <div class="stack">
+      <h3><a href="https://github.com/cys1102/ehrdyn/tree/main/paper_artifact/kdd2027">Research code · paper_artifact/kdd2027</a></h3>
+      <p class="note" id="use-credentialed"></p>
+    </div>
   </section>
 
   <section class="block two-col" id="submit-cite">
@@ -135,8 +163,9 @@
     </div>
   </section>
 
-  <footer class="foot"><span id="footer"></span></footer>
+  <footer class="foot"><span id="footer"></span> · <a href="https://github.com/cys1102/ehrdyn/blob/main/CHANGELOG.md">Version history and corrections</a></footer>
 </div>
 <script src="app.js"></script>
+<script type="module" src="selection.js"></script>
 </body>
 </html>

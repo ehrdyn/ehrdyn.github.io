@@ -1,21 +1,26 @@
 {
- "tagline": "EHRDyn tests treatment decision rules in simulation using methods trained on recorded data (offline reinforcement learning).",
+ "tagline": "On these five intensive care tasks, neither forecasts of patient measurements nor off-policy estimates from logged care reliably tracked the returns we measured by running policies in simulators.",
  "paper_pending": "Paper (KDD 2027)",
  "findings": [
   {
-   "label": "Learned models did about as well as assuming nothing changes.",
-   "value": "+0.091 vs +0.070 to +0.095",
-   "detail": "On the public controlled set, the same planner scored about as well when it assumed the patient state stayed the same (persistence)."
+   "label": "Forecasts",
+   "value": "40/40 vs 11/40",
+   "detail": "The Gaussian ensemble had the lowest one-step RMSE in all 40 environments but the highest return in only 11. Picking by RMSE cost about as much return as a random pick."
   },
   {
-   "label": "Knowing how the simulator works led to much higher scores.",
-   "value": "+0.318",
-   "detail": "The learned models gave the same planner under a third of the gain it got with the simulator’s actual state updates (true dynamics)."
+   "label": "Records",
+   "value": "0.00031 to 0.00108",
+   "detail": "Across the five tasks, this was the range of median ESS/N (effective sample size divided by sample size) for alternative policies."
   },
   {
-   "label": "Methods clearly beat the simple rule only with stronger effects.",
-   "value": "7 with stronger effects, 0 standard",
-   "detail": "In simulators fitted to real records, methods clearly beat the rule only when treatment choices had a stronger effect on the simulated state."
+   "label": "Off-policy evaluation",
+   "value": "6 estimators",
+   "detail": "Across 21 target policies in controlled environments, no estimator led on error, 90% interval coverage and pair ordering together."
+  },
+  {
+   "label": "Planning",
+   "value": "True dynamics +0.318",
+   "detail": "Against the best fixed rule, learned models (+0.070 to +0.095) did about as well as assuming no change (persistence, +0.091)."
   }
  ],
  "leaderboard_heading": "EHRDyn leaderboard",
@@ -29,7 +34,7 @@
  "legend_public": "Public (40 environments)",
  "legend_fresh": "Fresh seeds (10 environments)",
  "legend_withheld": "Withheld seeds (40 environments)",
- "legend_interval": "On the fresh-seed and withheld-seed sets, 95% paired Monte Carlo intervals reflect simulation noise only.",
+ "legend_interval": "The 95% paired Monte Carlo intervals for fresh and withheld seeds on this site reflect simulation noise only. The paper’s fresh-seed intervals differ because they use a design-stratified environment bootstrap.",
  "band_label": "Learned planner range",
  "gap_label": "Gain with true dynamics",
  "group_reference": "Reference methods",
@@ -54,7 +59,7 @@
  "per_task_heading": "Results by task",
  "per_task_note": "For each task, compare the fitted simulator’s score with the average score across its controlled environments.",
  "ope_heading": "Estimating policy returns",
- "ope_note": "Estimating a policy’s score from logged data without running it is called off-policy evaluation (OPE). No estimator was best at all three goals of keeping errors small, giving intervals that contain the true score, and ranking policies correctly.",
+ "ope_note": "Off-policy evaluation (OPE) estimates a policy’s return from logged data. In controlled environments, FQE ordered the largest share of policy pairs correctly (0.644), yet its 90% intervals covered only 0.112 of measured returns.",
  "ope_fitted_title": "OPE in fitted simulators",
  "ope_controlled_title": "OPE in controlled environments",
  "col_estimator": "Estimator",
@@ -103,16 +108,16 @@
    "reward": "At the end of the episode, use the recorded-death proxy to assign +1 or -1."
   }
  ],
- "use_heading": "Use EHRDyn",
- "use_intro": "EHRDyn uses the MIT license and checks forecasting, record coverage, policy return, and off-policy evaluation accuracy.",
- "use_step_install": "Install EHRDyn from PyPI.",
- "use_step_env": "Create a Gymnasium environment with gymnasium.make(\"ehrdyn/sepsis-v0\").",
- "use_step_data": "Load offline datasets exported from the benchmark’s logged data.",
- "use_step_eval": "Run the full public evaluation of your model on the 40 controlled environments.",
+ "use_heading": "Quickstart",
+ "use_intro": "Start with the 40 public controlled environments on CPU. You don’t need credentials.",
+ "use_step_install": "Install ehrdyn-icu 2.4.6 from PyPI with the Gymnasium extra.",
+ "use_step_env": "Try one step in the sepsis environment.",
+ "use_step_data": "Export an offline dataset, then load it in Python.",
+ "use_step_eval": "Check that your model runs through the public interface on all 40 environments. The command scores forecasts and runs one constant action distribution from a representative history. It does not reproduce the paper’s evaluation protocol.",
  "use_step_colab": "Run the example in Colab.",
- "use_credentialed_note": "Only the EHR tasks and fitted simulators require credentialed MIMIC-IV access.",
+ "use_credentialed_note": "For all other paper results, use the research code we released as run, with the listed redactions. It covers learned methods, fitted simulators, EHR forecasting and off-policy evaluation, tables and figures. The EHR stages require MIMIC-IV credentials.",
  "submit_heading": "Leaderboard submissions",
- "submit_text": "Submissions are closed for now. The withheld-seed set uses seeds fixed in advance and is reserved for future leaderboard evaluation.",
+ "submit_text": "Submissions are closed for now. We reserve 40 environments with withheld seeds for future evaluation.",
  "cite_heading": "Cite EHRDyn",
  "copy_label": "Copy citation",
  "copied_label": "Citation copied",
@@ -124,11 +129,11 @@
   "Uncertainty limits how precisely the methods can be ranked.",
   "Returns measure outcomes under the simulator’s reward function."
  ],
- "footer": "The site header shows release 2.4.4. The camera-ready paper’s results and the numbers here come from our research code after several corrections, including fixes to the shock-task anchor and the per-step reward table planners read in controlled environments with per-step rewards. Release 2.4.4 includes both fixes. Releases 2.2.0 through 2.4.3 lack both, and their result tables predate the corrections. Release 2.4.0 added Gymnasium environments, offline dataset export and a Colab notebook.",
+ "footer": "EHRDyn · ehrdyn-icu 2.4.6 · MIT license",
  "group_model": "Planners using learned models",
  "zero_label": "Best fixed rule",
  "why_heading": "Why measure returns",
- "why_text": "EHRs contain no outcomes for policies that were never tried. Researchers therefore rely on forecast accuracy or off-policy evaluation from logged data, with no observed policy return to check either against. EHRDyn runs policies in simulators and measures their returns across five intensive care tasks.",
+ "why_text": "Electronic health records (EHRs) don’t show what would have happened under a policy that clinicians never tried. In EHRDyn, we can measure a policy’s return (total reward) only in the fitted simulators and controlled environments.",
  "audience_heading": "Who it’s for",
  "audience": [
   {
@@ -141,16 +146,16 @@
   },
   {
    "who": "Off-policy evaluation researchers",
-   "use": "Compare estimated and measured returns, check whether intervals contain the measured returns, and see whether estimates rank policies in the same order."
+   "use": "Check errors, interval coverage and policy rankings against simulator returns."
   },
   {
    "who": "Healthcare ML researchers",
-   "use": "Use simulation outcomes to see what record-based evaluation reveals about a policy and where its conclusions stop."
+   "use": "See how well records support comparisons between policies."
   }
  ],
- "access_note": "Start with the 40 public controlled environments without EHR credentials, or use credentialed MIMIC-IV access for the real-record tasks and fitted simulators.",
+ "access_note": "The 40 public controlled environments need no credentials. The real records and fitted simulators require MIMIC-IV access.",
  "reading_guide": [
-  "In each environment, we rescale returns so the worst of four fixed rules has a rescaled return of 0 and the best has 1. The paper calls this R_fix. The chart subtracts the reference rule’s average rescaled return from each method’s average rescaled return. The reference is the fixed rule with the highest average in that set. Across the 40 public controlled environments, it always chooses the lowest treatment intensity (minimum action, average 0.998). Across the five fitted simulators, it copies the clinicians’ logged choices (behavior policy, average 0.629). A score of 0 means a tie with the reference rule on average.",
+  "The chart shows the gain in normalized return (R_fix) over the best fixed rule. See “How to read results” for the normalization.",
   "Each row shows one method, with better scores farther right.",
   "The shaded band spans the learned planners’ scores on the public set."
  ],
@@ -177,5 +182,6 @@
  "tip_cov90": "Interval coverage (Cov90) is the share of intervals meant to cover the true value 90% of the time that actually contain it.",
  "tip_spearman": "Rank agreement (Spearman rank correlation) measures how closely the estimated policy ranks match the true ranks.",
  "tip_pairwise": "Pairwise ordering accuracy is the share of policy pairs put in the correct order, with 0.5 expected by chance.",
- "group_popular": "Widely used RL methods"
+ "group_popular": "Widely used RL methods",
+ "use_step_reference": "With the fitted extra (PyTorch), reproduce every controlled reference return in the paper across all 40 public environments on CPU. These cover the four fixed policies, the observed-history severity rule, the true-dynamics planner and the fully observed optimum."
 }
